@@ -1,0 +1,39 @@
+# =============================================================================
+# This repo tracks ONLY the Microsoft Agent Framework workshop.
+#
+# Tracked:   context_engineering_maf/   requirements.txt   .env.example
+#            README.md   .gitignore
+# Ignored:   everything else (LangGraph originals, research scripts, secrets, venv)
+# =============================================================================
+
+# --- Secrets ----------------------------------------------------------------
+.env
+.env.*
+!.env.example
+
+# --- Python / virtual envs --------------------------------------------------
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# --- OS / editor ------------------------------------------------------------
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# --- Non-MAF content (original LangGraph material) --------------------------
+context_engineering/
+requirements-langgraph.txt
+
+# --- Internal research / notebook builders (not part of the deliverable) ----
+_maf_research/
+
+# --- Node (only if you ever add JS tooling) ---------------------------------
+node_modules/

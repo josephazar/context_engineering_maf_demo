@@ -1,0 +1,32 @@
+# =============================================================================
+# Context Engineering with the Microsoft Agent Framework — workshop requirements
+# (Azure OpenAI / Microsoft Foundry)
+#
+#   python -m venv venv && source venv/bin/activate     # Python 3.10+
+#   pip install -r requirements.txt
+#
+# The original LangGraph notebooks (context_engineering/) use a different stack;
+# see requirements-langgraph.txt for those.
+# =============================================================================
+
+# --- Microsoft Agent Framework ------------------------------------------------
+# Pinned exactly: the agent-framework packages are pre-1.0/early-1.0 and versions
+# across sub-packages must stay in lock-step (mixed versions cause import errors).
+agent-framework-core==1.9.0            # Agent, AgentSession, ContextProvider, compaction, WorkflowBuilder
+agent-framework-openai==1.8.2          # OpenAIChatCompletionClient / OpenAIEmbeddingClient (drive Azure OpenAI)
+agent-framework-orchestrations==1.0.0  # Sequential / Concurrent / Handoff / Magentic builders
+
+# --- Azure OpenAI SDK (used under the hood by the chat/embedding clients) ------
+openai>=2.43,<3
+
+# --- Config & utilities -------------------------------------------------------
+python-dotenv>=1.0          # load credentials from .env
+pydantic>=2.11,<3           # tool schemas / typed args
+numpy>=1.26                 # cosine similarity for the RAG + tool-selection demos
+tiktoken>=0.7               # token counting (Compress notebook)
+rich>=13.0                  # pretty message/panel rendering in maf_utils
+
+# --- Jupyter ------------------------------------------------------------------
+jupyter>=1.0
+ipykernel>=6.20
+ipywidgets>=8.0
