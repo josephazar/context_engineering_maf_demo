@@ -38,12 +38,12 @@ Supporting files in the same folder:
 ## 🚀 Quickstart
 
 ```bash
-# 1. Create and activate a virtual environment (Python 3.10+)
-python -m venv venv
-source venv/bin/activate            # Windows: venv\Scripts\activate
+# 1. Create and activate a virtual environment (Python 3.11+; 3.12 recommended)
+python3.12 -m venv .venv
+source .venv/bin/activate           # Windows PowerShell: .venv\Scripts\Activate.ps1
 
 # 2. Install the Microsoft Agent Framework stack
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 
 # 3. Configure Azure OpenAI credentials
 cp .env.example .env                # then edit .env with your values
@@ -52,8 +52,9 @@ cp .env.example .env                # then edit .env with your values
 python -m ipykernel install --user --name maf-workshop --display-name "Python (MAF workshop)"
 
 # 5. Pre-flight check, then launch
+python context_engineering_maf/validate_setup.py         # no credentials or network
+python context_engineering_maf/validate_setup.py --live  # optional: one chat + one embedding request
 cd context_engineering_maf
-python validate_setup.py            # offline checks + one live Azure call
 jupyter lab                         # select the "Python (MAF workshop)" kernel
 ```
 
@@ -90,10 +91,18 @@ AZURE_OPENAI_EMBEDDING_DEPLOYMENT=<your-embedding-deployment>
 
 ## Requirements
 
-- Python 3.10+
+- Python 3.11+ (tested on 3.12)
 - An Azure OpenAI / Microsoft Foundry resource with a chat deployment (e.g. `gpt-4.1-mini`) and an embedding deployment
 
 See [`requirements.txt`](requirements.txt) for the pinned package versions.
+
+### Updating dependencies
+
+Refresh the exact MAF subpackage pins together in a fresh environment, run
+`python -m pip check` and the offline validator, then run `--live` and the changed
+notebooks with your Azure deployments. The offline checks run on pushes and PRs.
+Use the named subpackages rather than the `agent-framework` metapackage,
+following [Microsoft's package guidance](https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-repository-update/).
 
 ---
 

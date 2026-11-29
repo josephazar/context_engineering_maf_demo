@@ -43,36 +43,39 @@ console = Console()
 # Environment
 # --------------------------------------------------------------------------------------
 
-# Load the repo-root .env once on import. The workshop keeps a single .env at the project
-# root (one directory above this file) so every notebook shares the same credentials.
+# Load configuration when a client is requested so importing the module needs no secrets.
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 _ENV_PATH = _REPO_ROOT / ".env"
-# override=True so a corrected .env wins over any stale value already in the shell
-# (you still must RESTART THE KERNEL after editing .env — these are read once at import).
-load_dotenv(_ENV_PATH, override=True)
-
-# The exact variable names the user already has in their Azure OpenAI / Foundry resource.
-AZURE_OPENAI_API_KEY = os.getenv("AZURE_OPENAI_API_KEY")
-AZURE_OPENAI_ENDPOINT = os.getenv("AZURE_OPENAI_ENDPOINT")
-AZURE_OPENAI_API_VERSION = os.getenv("AZURE_OPENAI_API_VERSION", "2024-12-01-preview")
-AZURE_OPENAI_DEPLOYMENT_NAME = os.getenv("AZURE_OPENAI_DEPLOYMENT_NAME")
-AZURE_OPENAI_EMBEDDING_DEPLOYMENT = os.getenv("AZURE_OPENAI_EMBEDDING_DEPLOYMENT")
 
 
-def _require(name: str, value: str | None) -> str:
+def _require(name: str) -> str:
+    value = os.getenv(name, "").strip()
     if not value:
         raise RuntimeError(
             f"Environment variable {name!r} is not set.\n"
             f"Add it to {_ENV_PATH} (see .env.example) and RESTART THE KERNEL."
         )
     # Catch the un-replaced placeholder so you get a clear message, not a cryptic 401.
-    if "<" in value or ">" in value or value.strip() in {"<KEY>", "your-azure-openai-key"}:
+    if "<" in value or ">" in value or value == "your-azure-openai-key":
         raise RuntimeError(
-            f"{name} still looks like a PLACEHOLDER (got {value!r}).\n"
+            f"{name} still looks like a placeholder.\n"
             f"Edit {_ENV_PATH} and replace it with your real value, then RESTART THE KERNEL.\n"
             f"(Do not wrap the value in quotes, and remove any < > angle brackets.)"
         )
-    return value.strip()
+    return value
+
+
+def _azure_options(deployment: str | None, deployment_var: str, overrides: dict[str, Any]) -> dict[str, Any]:
+    load_dotenv(_ENV_PATH)
+    options = dict(overrides)
+    if "model" not in options:
+        options["model"] = deployment or _require(deployment_var)
+    if "api_key" not in options:
+        options["api_key"] = _require("AZURE_OPENAI_API_KEY")
+    if "azure_endpoint" not in options:
+        options["azure_endpoint"] = _require("AZURE_OPENAI_ENDPOINT")
+    options.setdefault("api_version", os.getenv("AZURE_OPENAI_API_VERSION", "2024-12-01-preview"))
+    return options
 
 
 # --------------------------------------------------------------------------------------
@@ -90,28 +93,16 @@ def get_chat_client(
     version. When you pass ``azure_endpoint`` + ``api_version``, the Agent Framework
     builds an ``AsyncAzureOpenAI`` client internally, so ``model`` here is your Azure
     **deployment name**, not a public model id.
-
-    Why not ``AzureOpenAIChatClient``? In the current package split that dedicated class
-    lives in a separate, lagging package. Driving Azure OpenAI through
-    ``OpenAIChatCompletionClient`` is the version-stable path and needs no extra installs.
     """
     return OpenAIChatCompletionClient(
-        model=deployment or _require("AZURE_OPENAI_DEPLOYMENT_NAME", AZURE_OPENAI_DEPLOYMENT_NAME),
-        api_key=_require("AZURE_OPENAI_API_KEY", AZURE_OPENAI_API_KEY),
-        azure_endpoint=_require("AZURE_OPENAI_ENDPOINT", AZURE_OPENAI_ENDPOINT),
-        api_version=AZURE_OPENAI_API_VERSION,
-        **overrides,
+        **_azure_options(deployment, "AZURE_OPENAI_DEPLOYMENT_NAME", overrides),
     )
 
 
 def get_embedding_client(deployment: str | None = None, **overrides: Any) -> OpenAIEmbeddingClient:
     """Return an Agent Framework embedding client wired to your Azure embedding deployment."""
     return OpenAIEmbeddingClient(
-        model=deployment or _require("AZURE_OPENAI_EMBEDDING_DEPLOYMENT", AZURE_OPENAI_EMBEDDING_DEPLOYMENT),
-        api_key=_require("AZURE_OPENAI_API_KEY", AZURE_OPENAI_API_KEY),
-        azure_endpoint=_require("AZURE_OPENAI_ENDPOINT", AZURE_OPENAI_ENDPOINT),
-        api_version=AZURE_OPENAI_API_VERSION,
-        **overrides,
+        **_azure_options(deployment, "AZURE_OPENAI_EMBEDDING_DEPLOYMENT", overrides),
     )
 
 
