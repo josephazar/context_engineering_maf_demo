@@ -33,6 +33,13 @@ Supporting files in the same folder:
 - `validate_setup.py` — environment pre-flight check
 - `README.md` — facilitator notes
 
+**Advanced lab:** [Discover tools mid-run](context_engineering_maf/5_progressive_tool_discovery.ipynb)
+compares eager tool exposure and a full runbook with progressive discovery and
+read-by-section handles. The default trace exercises MAF against scripted model
+responses; `python context_engineering_maf/progressive_tools.py --live` uses Azure.
+The companion [LangGraph and MAF workshop](https://github.com/josephazar/agentic-ai-langchain-maf-workshop)
+uses the same Polaris scenario for context-policy, retrieval, and durable-approval labs.
+
 ---
 
 ## 🚀 Quickstart

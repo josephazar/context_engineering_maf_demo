@@ -18,6 +18,10 @@ It adapts [LangGraph's context engineering workshop](https://github.com/langchai
 
 Work through them in order — each builds on the last.
 
+Then try [Discover tools mid-run](5_progressive_tool_discovery.ipynb). It records
+which tools and tool results reach the model on each step, and compares extra
+calls against input size. The default scripted model runs without Azure.
+
 ---
 
 ## Setup

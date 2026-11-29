@@ -93,6 +93,16 @@ def offline_checks() -> None:
     SequentialBuilder(participants=agents).build().as_agent()
     print(f"{OK} concurrent and sequential workflow construction")
 
+    from progressive_tools import EVIDENCE, compare
+
+    eager, progressive = asyncio.run(compare())
+    assert eager["answer"] == progressive["answer"] == EVIDENCE
+    assert progressive["trace"][0]["tools"] == ["discover_tools"]
+    assert progressive["trace"][1]["tools"] == ["preview_runbook", "read_runbook_section"]
+    assert progressive["trace"][-1]["tool_result_tokens"] < eager["trace"][-1]["tool_result_tokens"]
+    assert progressive["estimated_total_input"] < eager["estimated_total_input"]
+    print(f"{OK} progressive tools expanded mid-run and returned only the requested section")
+
     from IPython.core.inputtransformer2 import TransformerManager
     import nbformat
 
